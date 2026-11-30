@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>QUIZ WORLD — Phase 5</title>
+<style>
+:root{--bg:#090d17;--surface:#121a2b;--surface2:#18243a;--text:#edf3ff;--muted:#9bacbf;--gold:#ffc75c;--mint:#48e0ad;--pink:#ff7895;--border:#293750}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#202e4e 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
+.container{max-width:1100px;margin:auto;padding:20px}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{font-weight:950;letter-spacing:2px;font-size:23px}.logo span,.accent{color:var(--gold)}.sub{color:var(--muted);font-size:11px;letter-spacing:2px}
+button,input,select,textarea{font:inherit;color:inherit;background:#0d1525;border:1px solid var(--border);border-radius:12px;padding:11px 13px}button{cursor:pointer;font-weight:750;transition:.16s}button:hover{border-color:var(--gold);transform:translateY(-1px)}.primary{background:linear-gradient(120deg,#ffd06a,#f2a839);color:#241800;border:0}.soft{background:var(--surface2)}.danger{border-color:#6b2d43}
+.hero{padding:36px 0 22px}.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.03;margin:8px 0}.hero p{color:var(--muted);max-width:670px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card{background:linear-gradient(145deg,#151f33ee,#101625);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 16px 40px #0003}.card h2{margin:0 0 13px;font-size:20px}.label{font-size:12px;color:var(--muted);margin:12px 0 6px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.subject{background:#0d1524;padding:12px;text-align:center}.subject.active{border-color:var(--gold);background:#332816}.subject small{display:block;color:var(--muted);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#0c1422;border:1px solid var(--border);border-radius:13px;padding:12px}.stat b{display:block;color:var(--gold);font-size:21px}.stat small{color:var(--muted)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.nav button{flex:1}.hidden{display:none!important}.quiz-card{margin-top:16px}.qhead{display:flex;justify-content:space-between;color:var(--muted)}.bar{height:6px;background:#293750;border-radius:10px;margin:12px 0;overflow:hidden}.bar div{height:100%;background:var(--gold);width:0}.question{font-size:22px;font-weight:800;margin:20px 0}.answers{display:grid;gap:9px}.answer{text-align:left;background:#121d30}.answer.correct{background:#12332b;border-color:var(--mint)}.answer.wrong{background:#391b2b;border-color:var(--pink)}.answer:disabled{cursor:default}.feedback{color:var(--muted);min-height:26px;margin:12px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#253550;padding:12px 18px;border-radius:12px;display:none;z-index:4}
+.room-box{background:#0c1422;border:1px solid var(--border);border-radius:15px;padding:15px;margin-top:12px}.roomcode{font-size:28px;font-weight:900;letter-spacing:5px;color:var(--gold)}.leaderboard{display:grid;gap:7px}.leader{display:flex;justify-content:space-between;padding:10px;border-radius:10px;background:#0c1422}.leader:first-child{border:1px solid #9c7b38}
+small,.muted{color:var(--muted)}.footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+body.light{--bg:#eff3fa;--text:#142033;--muted:#5a6980;--border:#c9d4e4}.light .card{background:#fff}.light button,.light select,.light input{background:#fff;color:#142033}
+@media(max-width:760px){.container{padding:13px}.grid{grid-template-columns:1fr}.subjects{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="container">
+<header class="header"><div><div class="logo">QUIZ <span>WORLD</span></div><div class="sub">PLAY · LEARN · LEVEL UP</div></div><div class="row" style="flex:0 0 auto"><select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hing">Hinglish</option></select><button id="theme" class="soft">☀ / ☾</button></div></header>
+<section class="hero"><div class="sub">PHASE 05 · COMPLETE GAME PLATFORM PROTOTYPE</div><h1>Play smart.<br><span class="accent">Rise higher.</span></h1><p id="heroText">Choose a subject or create your own quiz. Practice solo, create a room, compete, and track your progress.</p></section>
+<div class="nav"><button class="soft" data-page="home">🏠 Home</button><button class="soft" data-page="play">🎮 Play</button><button class="soft" data-page="multiplayer">👥 Multiplayer</button><button class="soft" data-page="leaderboard">🏆 Leaderboard</button><button class="soft" data-page="profile">👤 Profile</button></div>
+<section id="home" class="page"><div class="grid">
+<div class="card"><h2>⚡ Create your quiz</h2><div class="label">Subject</div><div id="subjects" class="subjects"></div><div class="row"><div><div class="label">Difficulty</div><select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div><div><div class="label">Question count</div><select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div></div><div class="row" style="margin-top:12px"><button id="practice" class="primary">▶ Start practice</button><button id="ai" class="soft">✨ Generate with AI</button></div><div class="label">AI generation requires connecting your own secure Supabase Edge Function. Built-in quiz bank works offline.</div></div>
+<div class="card"><h2>🏅 Player stats</h2><div class="stats"><div class="stat"><b id="xp">0</b><small>XP</small></div><div class="stat"><b id="played">0</b><small>Games</small></div><div class="stat"><b id="best">0%</b><small>Best</small></div><div class="stat"><b id="streak">0</b><small>Day streak</small></div></div><p class="muted">Progress is saved locally on this device. Connect Supabase to sync accounts across devices.</p></div></div></section>
+<section id="play" class="page hidden"><div class="card"><h2>🎯 Quiz mode</h2><p class="muted">Start from the Home page or create a custom quiz from a topic.</p><button class="primary" onclick="showPage('home')">Choose quiz</button></div></section>
+<section id="multiplayer" class="page hidden"><div class="grid"><div class="card"><h2>👥 Multiplayer room</h2><p class="muted">Create a room code and share it with friends. This offline demo simulates the room; online sync needs Supabase configuration.</p><div class="row"><button id="createRoom" class="primary">Create room</button><div><input id="joinCode" placeholder="Enter room code"><button id="joinRoom" class="soft">Join</button></div></div><div id="room" class="room-box hidden"></div></div><div class="card"><h2>🌍 Online status</h2><div id="onlineStatus">Demo mode · Offline room simulation</div><div class="label">Backend configuration</div><input id="supabaseUrl" placeholder="Supabase project URL"><input id="supabaseKey" placeholder="Public anon/publishable key" style="width:100%;margin-top:8px"><button id="saveBackend" class="soft" style="margin-top:8px">Save connection settings</button><p class="muted">Never put service-role keys or AI API keys in this page.</p></div></div></section>
+<section id="leaderboard" class="page hidden"><div class="card"><h2>🏆 Leaderboard</h2><p class="muted">Local leaderboard demo. Global rankings require authentication + database.</p><div id="leaders" class="leaderboard"></div></div></section>
+<section id="profile" class="page hidden"><div class="card"><h2>👤 Player profile</h2><label class="label">Display name</label><input id="playerName" placeholder="Your nickname"><button id="saveProfile" class="primary">Save profile</button><p id="profileInfo" class="muted"></p><hr style="border-color:var(--border)"><h3>Backend readiness</h3><ul><li>Local profile and progress: working</li><li>Secure AI question endpoint: included</li><li>Realtime multiplayer SQL: included</li><li>Cloud authentication and live deployment: configure your Supabase project</li></ul></div></section>
+<section id="quiz" class="card quiz-card hidden"><div class="qhead"><span id="qnum"></span><span id="clock">⏱ 20</span></div><div class="bar"><div id="progress"></div></div><div id="question" class="question"></div><div id="answers" class="answers"></div><div id="feedback" class="feedback"></div><button id="next" class="primary hidden">Next →</button></section>
+<section id="result" class="card hidden" style="margin-top:16px;text-align:center"></section>
+<div class="footer">QUIZ WORLD Phase 5 · Frontend + backend starter · No secret keys embedded</div></div><div class="toast" id="toast"></div>
+<script>
+const bank={
+"Mathematics":[
+["What is 15 × 8?",["100","120","115","125"],1,"15 × 8 = 120."],
+["Square of 12?",["124","144","132","154"],1,"12 × 12 = 144."],
+["Triangle angles total?",["90°","180°","270°","360°"],1,"Interior angles total 180°."],
+["3/4 of 40?",["25","30","35","20"],1,"40 ÷ 4 × 3 = 30."],
+["Which is prime?",["21","27","29","33"],2,"29 is divisible only by 1 and itself."],
+["9² is?",["18","72","81","99"],2,"9 × 9 = 81."],
+["Square perimeter, side 5?",["10","15","20","25"],2,"4 × 5 = 20."],
+["0.5 equals?",["1/4","1/2","2/3","3/4"],1,"0.5 = 1/2."],
+["Area of rectangle 6×4?",["10","20","24","28"],2,"Area = length × width = 24."],
+["√81 is?",["7","8","9","10"],2,"9 × 9 = 81."]
+],
+"Science":[
+["Plants absorb which gas?",["Oxygen","Nitrogen","Carbon dioxide","Helium"],2,"Plants use CO₂ during photosynthesis."],
+["SI unit of force?",["Joule","Watt","Newton","Pascal"],2,"Force is measured in newtons."],
+["Water formula?",["CO₂","H₂O","O₂","NaCl"],1,"Water is H₂O."],
+["Which organ pumps blood?",["Lungs","Heart","Liver","Kidney"],1,"The heart circulates blood."],
+["Red Planet?",["Venus","Mars","Jupiter","Mercury"],1,"Mars appears red due to iron oxides."],
+["Which is a conductor?",["Rubber","Glass","Copper","Wood"],2,"Copper conducts electricity well."],
+["Plants make food by?",["Respiration","Photosynthesis","Digestion","Fermentation"],1,"Photosynthesis converts light energy."],
+["Water freezes at (°C)?",["0","10","50","100"],0,"At standard pressure, water freezes at 0°C."],
+["Earth's natural satellite?",["Sun","Mars","Moon","Venus"],2,"The Moon orbits Earth."],
+["The smallest unit of life?",["Atom","Cell","Organ","Tissue"],1,"Cell is the basic unit of life."]
+],
+"General Knowledge":[
+["Largest ocean?",["Atlantic","Indian","Arctic","Pacific"],3,"Pacific is the largest ocean."],
+["Capital of India?",["Mumbai","New Delhi","Kolkata","Chennai"],1,"New Delhi is India's capital."],
+["Leap year days?",["365","366","364","367"],1,"Leap year has 366 days."],
+["National animal of India?",["Lion","Tiger","Elephant","Leopard"],1,"The Bengal tiger."],
+["Japan currency?",["Yuan","Won","Yen","Rupee"],2,"Japan uses the yen."],
+["How many continents?",["5","6","7","8"],2,"There are seven continents."],
+["India's national anthem?",["Vande Mataram","Jana Gana Mana","Saare Jahan","None"],1,"Jana Gana Mana."],
+["Largest planet?",["Earth","Mars","Jupiter","Saturn"],2,"Jupiter is the largest."],
+["India Independence Day?",["26 Jan","15 Aug","2 Oct","14 Nov"],1,"15 August 1947."],
+["Currency of India?",["Dollar","Rupee","Euro","Pound"],1,"Indian rupee."]
+],
+"Computer":[
+["HTML stands for?",["Hyper Trainer Markup Language","HyperText Markup Language","HighText Machine Language","Hyper Transfer"],1,"HyperText Markup Language."],
+["CPU is often called?",["Monitor","Computer brain","Keyboard","Printer"],1,"It executes instructions."],
+["Input device?",["Monitor","Speaker","Keyboard","Projector"],2,"Keyboard inputs data."],
+["Binary digits?",["1 and 2","0 and 1","2 and 3","A and B"],1,"Binary is base 2."],
+["Python is a?",["Markup","Programming language","Database","OS"],1,"Python is a programming language."],
+["CSS is used for?",["Styling webpages","Database","Hardware","Email"],0,"CSS styles HTML."],
+["URL stands for?",["Uniform Resource Locator","Universal Register Link","User Route List","None"],0,"Uniform Resource Locator."],
+["Which stores data long-term?",["RAM","SSD","Cache","Register"],1,"SSD is non-volatile storage."],
+["A web browser?",["Python","Chrome","Excel","Compiler"],1,"Chrome is a web browser."],
+["HTML link tag?",["<link>","<a>","<href>","<url>"],1,"Anchor element creates links."]
+],
+"History":[
+["Taj Mahal is in?",["Delhi","Agra","Jaipur","Lucknow"],1,"It is in Agra."],
+["Iron Man of India?",["Ambedkar","Sardar Patel","Subhas Bose","Bhagat Singh"],1,"Sardar Vallabhbhai Patel."],
+["First Mughal emperor in India?",["Akbar","Babur","Humayun","Shah Jahan"],1,"Babur established Mughal rule."],
+["India became independent in?",["1945","1947","1950","1930"],1,"15 August 1947."],
+["Jana Gana Mana author?",["Bankim","Tagore","Naidu","Premchand"],1,"Rabindranath Tagore."],
+["Quit India movement year?",["1919","1930","1942","1947"],2,"Launched in 1942."],
+["Ashoka belonged to?",["Gupta","Maurya","Mughal","Chola"],1,"Mauryan dynasty."],
+["Dandi March year?",["1920","1930","1942","1947"],1,"Salt March in 1930."],
+["Red Fort built by?",["Akbar","Shah Jahan","Babur","Aurangzeb"],1,"Shah Jahan commissioned it."],
+["Ancient Nalanda was?",["Port","University","Fort","Market"],1,"A renowned ancient learning center."]
+],
+"English":[
+["Synonym of happy?",["Sad","Joyful","Angry","Tired"],1,"Joyful means happy."],
+["Plural of child?",["Childs","Children","Childes","Child"],1,"Children is irregular plural."],
+["Verb in 'Birds fly'?",["Birds","Fly","The","None"],1,"Fly is the action verb."],
+["Opposite of ancient?",["Old","Historic","Modern","Past"],2,"Modern is opposite of ancient."],
+["Which is a noun?",["Quickly","Beautiful","Teacher","Run"],2,"Teacher names a person."],
+["Past tense of go?",["Goed","Gone","Went","Going"],2,"Went is simple past."],
+["Article before apple?",["A","An","The only","No article"],1,"An apple."],
+["Adjective in 'red ball'?",["Red","Ball","The","None"],0,"Red describes the noun."],
+["Synonym of quick?",["Slow","Fast","Late","Calm"],1,"Fast means quick."],
+["Pronoun for Riya?",["He","It","She","They"],2,"She."]
+]};
+const subjects=Object.keys(bank),tr={
+en:{hero:"Choose a subject or create your own quiz. Practice solo, create a room, compete, and track your progress.",correct:"Correct! +10 XP",wrong:"Incorrect.",next:"Next →",finish:"View results",done:"Quiz complete!",score:"Score",acc:"Accuracy",xp:"XP earned",again:"Play again",home:"Back home",topics:["Maths","Science","GK","Computer","History","English"]},
+hi:{hero:"विषय चुनें या अपना क्विज़ बनाएँ। अकेले अभ्यास करें, रूम बनाएँ और प्रगति देखें।",correct:"सही! +10 XP",wrong:"गलत जवाब।",next:"अगला →",finish:"रिज़ल्ट देखें",done:"क्विज़ पूरा!",score:"स्कोर",acc:"सटीकता",xp:"XP",again:"फिर खेलें",home:"होम",topics:["गणित","विज्ञान","सामान्य ज्ञान","कंप्यूटर","इतिहास","अंग्रेज़ी"]},
+hing:{hero:"Topic choose karo ya apna quiz banao. Solo practice, room create, compete aur progress track karo.",correct:"Sahi! +10 XP",wrong:"Incorrect.",next:"Next →",finish:"Results dekho",done:"Quiz complete!",score:"Score",acc:"Accuracy",xp:"XP",again:"Play again",home:"Home",topics:["Maths","Science","GK","Computer","History","English"]}};
+let language="en",subject=subjects[0],questions=[],qi=0,points=0,locked=false,clock=20,tick,roomCode="";
+const $=id=>document.getElementById(id);let profile=JSON.parse(localStorage.qw5profile||'{"name":"Player"}'),data=JSON.parse(localStorage.qw5stats||'{"xp":0,"played":0,"best":0,"streak":0,"last":"","scores":[]}');
+function T(){return tr[language]}
+function save(){localStorage.qw5stats=JSON.stringify(data);drawStats()}
+function drawStats(){$("xp").textContent=data.xp;$("played").textContent=data.played;$("best").textContent=data.best+"%";$("streak").textContent=data.streak}
+function renderSubjects(){$("subjects").innerHTML=subjects.map((s,i)=>`<button class="subject ${s===subject?'active':''}" data-sub="${s}">${T().topics[i]}<small>${bank[s].length} questions</small></button>`).join("");document.querySelectorAll(".subject").forEach(b=>b.onclick=()=>{subject=b.dataset.sub;renderSubjects()})}
+function setLang(){language=$("language").value;$("heroText").textContent=T().hero;renderSubjects()}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));$(id).classList.remove("hidden");$("quiz").classList.add("hidden");$("result").classList.add("hidden")}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function startQuiz(custom=null){questions=custom||bank[subject].slice().sort(()=>Math.random()-.5).slice(0,Number($("count").value));qi=0;points=0;showPage("home");$("quiz").classList.remove("hidden");renderQuestion()}
+function renderQuestion(){clearInterval(tick);clock=20;locked=false;const q=questions[qi];$("qnum").textContent=`Question ${qi+1}/${questions.length}`;$("clock").textContent="⏱ "+clock;$("progress").style.width=(qi/questions.length*100)+"%";$("question").textContent=q.question||q[0];const opts=q.options||q[1];$("answers").innerHTML=opts.map((o,i)=>`<button class="answer">${String.fromCharCode(65+i)} · ${o}</button>`).join("");$("feedback").textContent="";$("next").classList.add("hidden");$("next").textContent=qi===questions.length-1?T().finish:T().next;document.querySelectorAll(".answer").forEach((b,i)=>b.onclick=()=>pick(i));tick=setInterval(()=>{clock--;$("clock").textContent="⏱ "+clock;if(clock<=0)pick(-1)},1000)}
+function pick(i){if(locked)return;locked=true;clearInterval(tick);const q=questions[qi],correct=q.answer??q[2];document.querySelectorAll(".answer").forEach((b,n)=>{b.disabled=true;if(n===correct)b.classList.add("correct");if(n===i&&i!==correct)b.classList.add("wrong")});if(i===correct){points++;data.xp+=10;$("feedback").textContent=T().correct}else $("feedback").textContent=T().wrong+" "+(q.explanation||q[3]||"");save();$("next").classList.remove("hidden")}
+$("next").onclick=()=>{qi++;if(qi>=questions.length)finish();else renderQuestion()}
+function finish(){clearInterval(tick);$("quiz").classList.add("hidden");$("result").classList.remove("hidden");let pct=Math.round(points/questions.length*100);data.played++;data.best=Math.max(data.best,pct);const day=new Date().toDateString();if(data.last!==day){data.streak=data.last? (Date.now()-new Date(data.last).getTime()<2*86400000?data.streak+1:1):1;data.last=day}data.scores.push({name:profile.name,score:points*10,date:day});data.scores=data.scores.slice(-30);save();$("result").innerHTML=`<h2 class="accent">${T().done}</h2><div style="font-size:42px;font-weight:900">${points}/${questions.length}</div><p>${T().score}: ${points*10} · ${T().acc}: ${pct}% · ${T().xp}: +${points*10}</p><div class="row"><button class="primary" onclick="startQuiz()"> ${T().again}</button><button class="soft" onclick="showPage('home')">${T().home}</button></div>`;renderLeaders()}
+$("practice").onclick=()=>startQuiz();
+$("ai").onclick=async()=>{const url=localStorage.qw5url,key=localStorage.qw5key;if(!url||!key){toast("AI endpoint not connected. Setup instructions in ZIP README.");return}toast("Generating quiz…");try{const res=await fetch(url.replace(/\/$/,"")+"/functions/v1/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify({topic:subject,difficulty:$("difficulty").value,count:Number($("count").value),language})});if(!res.ok)throw Error(await res.text());const body=await res.json();if(!body.questions?.length)throw Error("No questions returned");startQuiz(body.questions.map(x=>({question:x.question,options:x.options,answer:x.answer,explanation:x.explanation})));toast("AI quiz ready!")}catch(e){toast("AI request failed: "+e.message)}}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>{$("toast").style.display="none"},2600)}
+$("createRoom").onclick=()=>{roomCode=Math.random().toString(36).slice(2,8).toUpperCase();$("room").classList.remove("hidden");$("room").innerHTML=`<div>Room created</div><div class="roomcode">${roomCode}</div><p>Share this code with friends. Demo room only; no server synchronization.</p><button class="primary" onclick="startQuiz()">Start room quiz (solo demo)</button>`}
+$("joinRoom").onclick=()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<4){toast("Enter a room code");return}roomCode=c;$("room").classList.remove("hidden");$("room").innerHTML=`Joined room <strong class="roomcode">${c}</strong><p>Room join is simulated in this offline prototype.</p><button class="primary" onclick="startQuiz()">Start quiz</button>`}
+$("saveBackend").onclick=()=>{const u=$("supabaseUrl").value.trim(),k=$("supabaseKey").value.trim();if(!u||!k){toast("Enter both project URL and public key");return}localStorage.qw5url=u;localStorage.qw5key=k;$("onlineStatus").textContent="Connection details saved locally · backend not verified";toast("Saved settings (not connected until services configured)")}
+function renderLeaders(){let entries=data.scores.slice().sort((a,b)=>b.score-a.score).slice(0,10);if(!entries.length)entries=[{name:profile.name,score:data.xp,date:"Local XP"}];$("leaders").innerHTML=entries.map((e,i)=>`<div class="leader"><span>${i+1}. ${e.name}</span><b>${e.score} XP</b></div>`).join("")}
+$("saveProfile").onclick=()=>{profile.name=$("playerName").value.trim()||"Player";localStorage.qw5profile=JSON.stringify(profile);$("profileInfo").textContent="Profile saved on this device: "+profile.name;toast("Profile saved")};$("playerName").value=profile.name;
+$("language").onchange=setLang;$("theme").onclick=()=>document.body.classList.toggle("light");renderSubjects();drawStats();renderLeaders();
+</script></body></html>

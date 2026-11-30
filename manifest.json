@@ -1,0 +1,9 @@
+{
+  "name": "Quiz World",
+  "short_name": "QuizWorld",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d17",
+  "theme_color": "#0b1020",
+  "icons": []
+}
